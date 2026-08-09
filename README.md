@@ -8,6 +8,7 @@
   <a href="#-training">Training</a> ·
   <a href="#-inference--evaluation">Inference</a> ·
   <a href="#-reproducing-the-paper">Reproducing the paper</a> ·
+  <a href="#-citation">Citation</a> ·
   <a href="#-acknowledgements">Acknowledgements</a>
 </p>
 
@@ -202,6 +203,19 @@ Scored as in Table 1. Details: [`docs/ablations.md`](docs/ablations.md) §3.
   prompts**; append only the incremental change.
 - **Anchor the subject to the frame center** in every prompt.
 - Try a few seeds (0–5 is usually enough).
+
+## 📖 Citation
+
+If you find this work useful, please cite:
+
+```bibtex
+@article{wu2026delta,
+  title={Delta Forcing: Trust Region Steering for Interactive Autoregressive Video Generation},
+  author={Wu, Yuheng and Gao, Xiangbo and Chen, Tianhao and Chen, Xinghao and Yin, Qing and Tu, Zhengzhong and Lee, Dongman},
+  journal={arXiv preprint arXiv:2605.14382},
+  year={2026}
+}
+```
 
 ## 🙏 Acknowledgements
 
