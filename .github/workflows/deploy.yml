@@ -1,0 +1,46 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:   # allow manual trigger from GitHub UI
+
+# Allow writing to gh-pages branch
+permissions:
+  contents: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        # Set VITE_BASE to your repository name with leading and trailing slash.
+        # Example: if your repo is github.com/yourname/delta-forcing-website
+        #          set VITE_BASE=/delta-forcing-website/
+        env:
+          VITE_BASE: /delta-forcing-website/
+        run: npm run build
+
+      # Vite puts the built site in dist/
+      # The peaceiris action pushes it to the gh-pages branch
+      - name: Deploy to GitHub Pages
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          # Keeps the .nojekyll file so GitHub Pages doesn't strip _ files
+          keep_files: false
+          enable_jekyll: false

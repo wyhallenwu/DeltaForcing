@@ -1,0 +1,324 @@
+/**
+ * SyncPlayer — synchronized 4-up video comparison player.
+ *
+ * Video[0] is "master". On each timeupdate it nudges followers back into sync
+ * if they drift more than SYNC_THRESHOLD seconds.
+ * Drives the sticky prompt banner via the onPromptChange callback.
+ */
+
+import { formatTime } from '../utils.js';
+
+const SYNC_THRESHOLD = 0.3; // seconds
+
+export class SyncPlayer {
+  /**
+   * @param {Object}      opts
+   * @param {HTMLElement} opts.container
+   * @param {Object}      opts.trial         Adapted trial object from config
+   * @param {Object[]}    opts.methods        Global methods array
+   * @param {Function}    opts.onPromptChange (promptIndex: number) => void
+   */
+  constructor({ container, trial, methods, onPromptChange }) {
+    this.container      = container;
+    this.trial          = trial;
+    this.methods        = methods;
+    this.onPromptChange = onPromptChange ?? (() => {});
+    this.promptInterval = trial.promptInterval ?? 10;
+
+    this.videos          = [];
+    this.isPlaying       = false;
+    this.isMuted         = true;
+    this.playbackRate    = 1;
+    this.lastPromptIndex = -1;
+    this._wasPaused      = false;
+    this._controlsEl     = null;
+    this._timelineEl     = null;
+    this._seekBar        = null;
+    this._timeLabel      = null;
+    this._durationLabel  = null;
+
+    this._render();
+  }
+
+  // ── Render ──────────────────────────────────────────────────
+
+  _render() {
+    const methodMap = Object.fromEntries(this.methods.map(m => [m.id, m]));
+
+    // ── Video grid ─────────────────────────────────────────
+    const grid = document.createElement('div');
+    grid.className = 'videos-grid';
+
+    this.trial.videos.forEach((vidCfg, idx) => {
+      const method  = methodMap[vidCfg.methodId] ?? { name: vidCfg.methodId, badge: '', color: '#888' };
+      const isOurs  = method.badge?.toLowerCase() === 'ours';
+      const loadId  = `vload-${this.trial.id}-${idx}`;
+      const errId   = `verr-${this.trial.id}-${idx}`;
+
+      const slot = document.createElement('div');
+      slot.className = 'video-slot' + (isOurs ? ' is-ours' : '');
+      slot.style.setProperty('--method-color', method.color);
+      slot.innerHTML = `
+        <div class="video-slot-header">
+          <span class="method-name">${esc(method.name)}</span>
+          ${method.badge
+            ? `<span class="method-badge" style="background:${method.color}">${esc(method.badge)}</span>`
+            : ''}
+        </div>
+        <div class="video-wrapper">
+          <video preload="metadata" muted playsinline></video>
+          <div class="video-loading" id="${loadId}">
+            <div class="loader-spinner"></div>
+            <span>Loading…</span>
+          </div>
+          <div class="video-error hidden" id="${errId}">
+            <span class="video-error-icon">⚠</span>
+            <span>Video unavailable</span>
+            <span class="video-error-path">${esc(vidCfg.src)}</span>
+          </div>
+        </div>
+      `;
+
+      const videoEl = slot.querySelector('video');
+      const loadEl  = slot.querySelector(`#${loadId}`);
+      const errEl   = slot.querySelector(`#${errId}`);
+
+      // Assign src directly — already resolved in main.js adapter
+      videoEl.src = vidCfg.src;
+      if (vidCfg.poster) videoEl.poster = vidCfg.poster;
+
+      // Loading / error state
+      videoEl.addEventListener('canplay',  () => loadEl.classList.add('hidden'),    { once: true });
+      videoEl.addEventListener('waiting',  () => loadEl.classList.remove('hidden'));
+      videoEl.addEventListener('playing',  () => loadEl.classList.add('hidden'));
+      videoEl.addEventListener('error',    () => {
+        loadEl.classList.add('hidden');
+        errEl.classList.remove('hidden');
+      });
+
+      // Master video (idx 0) drives sync + UI
+      if (idx === 0) {
+        videoEl.addEventListener('timeupdate', () => this._onTimeUpdate());
+        videoEl.addEventListener('ended',      () => this._onEnded());
+        videoEl.addEventListener('play',       () => { this.isPlaying = true;  this._updatePlayBtn(); });
+        videoEl.addEventListener('pause',      () => { this.isPlaying = false; this._updatePlayBtn(); });
+      }
+
+      grid.appendChild(slot);
+      this.videos.push(videoEl);
+    });
+
+    // ── Controls ────────────────────────────────────────────
+    const controls  = this._buildControls();
+    const timeline  = this._buildTimeline();
+
+    this.container.appendChild(grid);
+    this.container.appendChild(controls);
+    this.container.appendChild(timeline);
+  }
+
+  _buildControls() {
+    const wrap = document.createElement('div');
+    wrap.className = 'player-controls';
+    wrap.innerHTML = `
+      <div class="control-group">
+        <button class="ctrl-btn primary" id="ctrl-play" title="Play / Pause (Space)">
+          ${iconPlay()} Play All
+        </button>
+        <button class="ctrl-btn" id="ctrl-restart" title="Restart all">
+          ${iconRestart()} Restart
+        </button>
+      </div>
+
+      <div class="control-group speed-group" role="group" aria-label="Playback speed">
+        <span class="speed-label">Speed</span>
+        <button class="ctrl-btn speed-btn active" data-rate="1"  title="Normal speed">1×</button>
+        <button class="ctrl-btn speed-btn"         data-rate="2"  title="2× speed">2×</button>
+        <button class="ctrl-btn speed-btn"         data-rate="4"  title="4× speed">4×</button>
+      </div>
+
+      <div class="seek-container">
+        <span class="seek-time">0:00</span>
+        <input type="range" class="seek-bar" min="0" max="60" step="0.1" value="0" aria-label="Seek" />
+        <span class="seek-duration">1:00</span>
+      </div>
+    `;
+
+    // Buttons
+    wrap.querySelector('#ctrl-play')   .addEventListener('click', () => this.togglePlay());
+    wrap.querySelector('#ctrl-restart').addEventListener('click', () => this.restart());
+
+    // Speed buttons
+    wrap.querySelectorAll('.speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        this.setSpeed(parseFloat(btn.dataset.rate));
+        wrap.querySelectorAll('.speed-btn').forEach(b =>
+          b.classList.toggle('active', b === btn)
+        );
+      });
+    });
+
+    // Seek bar
+    const seekBar = wrap.querySelector('.seek-bar');
+    seekBar.addEventListener('input', () => {
+      const t = parseFloat(seekBar.value);
+      this._setAllTime(t);
+      this._updatePromptDisplay(t);
+    });
+    seekBar.addEventListener('mousedown',  () => { if (this.isPlaying) { this._pauseAll(); this._wasPaused = true; } });
+    seekBar.addEventListener('touchstart', () => { if (this.isPlaying) { this._pauseAll(); this._wasPaused = true; } }, { passive: true });
+    seekBar.addEventListener('mouseup',    () => { if (this._wasPaused) { this._playAll(); this._wasPaused = false; } });
+    seekBar.addEventListener('touchend',   () => { if (this._wasPaused) { this._playAll(); this._wasPaused = false; } });
+
+    // Space = play/pause when container focused
+    this.container.setAttribute('tabindex', '0');
+    this.container.addEventListener('keydown', e => {
+      if (e.code === 'Space' && e.target.tagName !== 'BUTTON') {
+        e.preventDefault();
+        this.togglePlay();
+      }
+    });
+
+    // Duration label once master loads
+    this.videos[0]?.addEventListener('loadedmetadata', () => {
+      const dur = this.videos[0].duration;
+      if (seekBar) seekBar.max = isFinite(dur) ? dur : 60;
+      if (wrap.querySelector('.seek-duration'))
+        wrap.querySelector('.seek-duration').textContent = formatTime(isFinite(dur) ? dur : 60);
+    });
+
+    this._controlsEl    = wrap;
+    this._seekBar       = seekBar;
+    this._timeLabel     = wrap.querySelector('.seek-time');
+    this._durationLabel = wrap.querySelector('.seek-duration');
+    return wrap;
+  }
+
+  _buildTimeline() {
+    const wrap = document.createElement('div');
+    wrap.className = 'prompt-timeline';
+    wrap.innerHTML = `
+      <div class="prompt-timeline-title">Prompt Timeline — click any row to seek</div>
+      <div class="timeline-rows"></div>
+    `;
+
+    const rows = wrap.querySelector('.timeline-rows');
+    this.trial.prompts.forEach((prompt, i) => {
+      const startSec = i * this.promptInterval;
+      const row = document.createElement('div');
+      row.className = 'timeline-row' + (i === 0 ? ' active' : '');
+      row.dataset.promptIndex = i;
+      row.innerHTML = `
+        <span class="timeline-time">${formatTime(startSec)}</span>
+        <span class="timeline-prompt">${esc(prompt)}</span>
+      `;
+      row.addEventListener('click', () => {
+        this.seekAll(startSec);
+        if (!this.isPlaying) this.play();
+      });
+      rows.appendChild(row);
+    });
+
+    this._timelineEl = rows;
+    return wrap;
+  }
+
+  // ── Sync logic ───────────────────────────────────────────────
+
+  _onTimeUpdate() {
+    const t = this.videos[0].currentTime;
+
+    // Sync followers
+    this.videos.forEach((v, i) => {
+      if (i === 0) return;
+      if (!v.paused && Math.abs(v.currentTime - t) > SYNC_THRESHOLD) {
+        v.currentTime = t;
+      }
+    });
+
+    // Update seek bar + time label
+    if (this._seekBar)  this._seekBar.value = t;
+    if (this._timeLabel) this._timeLabel.textContent = formatTime(t);
+
+    this._updatePromptDisplay(t);
+  }
+
+  _updatePromptDisplay(t) {
+    const idx = Math.min(
+      Math.floor(t / this.promptInterval),
+      this.trial.prompts.length - 1
+    );
+    if (idx === this.lastPromptIndex) return;
+    this.lastPromptIndex = idx;
+    this.onPromptChange(idx);
+
+    // Highlight timeline row
+    this._timelineEl?.querySelectorAll('.timeline-row').forEach(row => {
+      const ri = parseInt(row.dataset.promptIndex, 10);
+      row.classList.toggle('active', ri === idx);
+    });
+  }
+
+  _onEnded() {
+    this.isPlaying = false;
+    this._updatePlayBtn();
+  }
+
+  _updatePlayBtn() {
+    const btn = this._controlsEl?.querySelector('#ctrl-play');
+    if (!btn) return;
+    btn.innerHTML = this.isPlaying
+      ? `${iconPause()} Pause All`
+      : `${iconPlay()} Play All`;
+  }
+
+  // ── Playback helpers ─────────────────────────────────────────
+
+  _playAll()  { this.videos.forEach(v => v.play().catch(() => {})); }
+  _pauseAll() { this.videos.forEach(v => v.pause()); }
+  _setAllTime(t) { this.videos.forEach(v => { v.currentTime = t; }); }
+
+  // ── Public API ───────────────────────────────────────────────
+
+  togglePlay() { this.isPlaying ? this.pause() : this.play(); }
+  play()       { this._playAll(); }
+  pause()      { this._pauseAll(); }
+
+  restart() {
+    this.seekAll(0);
+    this._playAll();
+  }
+
+  seekAll(t) {
+    this._setAllTime(t);
+    if (this._seekBar)   this._seekBar.value = t;
+    if (this._timeLabel) this._timeLabel.textContent = formatTime(t);
+    this._updatePromptDisplay(t);
+  }
+
+  toggleMute() {
+    this.isMuted = !this.isMuted;
+    this.videos.forEach(v => { v.muted = this.isMuted; });
+    const btn = this._controlsEl?.querySelector('#ctrl-mute');
+    if (btn) btn.innerHTML = this.isMuted ? `${iconMute()} Muted` : `${iconUnmute()} Audio`;
+  }
+
+  setSpeed(rate) {
+    this.playbackRate = rate;
+    this.videos.forEach(v => { v.playbackRate = rate; });
+  }
+
+  destroy() {
+    this._pauseAll();
+  }
+}
+
+// ── Inline SVG icons ─────────────────────────────────────────
+
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+function iconPlay()    { return `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="5 3 19 12 5 21 5 3"/></svg>`; }
+function iconPause()   { return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>`; }
+function iconRestart() { return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>`; }
+function iconMute()    { return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`; }
+function iconUnmute()  { return `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`; }

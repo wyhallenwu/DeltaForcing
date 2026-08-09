@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Primary Meta Tags — filled dynamically by app.js -->
+  <title>Delta Forcing</title>
+  <meta name="description" content="Delta Forcing: Trust Region Steering for Interactive Autoregressive Video Generation" />
+
+  <!-- Open Graph / Twitter -->
+  <meta property="og:type"        content="website" />
+  <meta property="og:title"       content="Delta Forcing" />
+  <meta property="og:description" content="Delta Forcing: Trust Region Steering for Interactive Autoregressive Video Generation" />
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body>
+
+  <!-- ── Navigation ───────────────────────────────────────── -->
+  <header id="site-header" class="site-header">
+    <nav class="nav-inner">
+      <a href="#" class="nav-logo" id="nav-logo-link">
+        <span class="nav-logo-text">Δ Delta Forcing</span>
+      </a>
+
+      <div class="nav-links" id="nav-trial-links">
+        <!-- Populated dynamically -->
+      </div>
+
+    </nav>
+  </header>
+
+  <!-- ── Main Content (SPA — rendered by JS) ──────────────── -->
+  <main id="app">
+    <!-- Loading state shown before JS renders content -->
+    <div class="page-loading" id="initial-loader">
+      <div class="loader-spinner"></div>
+      <p>Loading&hellip;</p>
+    </div>
+  </main>
+
+  <!-- ── Footer ───────────────────────────────────────────── -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p id="footer-text">
+        Delta Forcing &mdash; Research Demo &bull;
+        <a href="#" id="footer-gh-link" style="display:none">GitHub</a>
+      </p>
+    </div>
+  </footer>
+
+  <!-- ── Toast notification ───────────────────────────────── -->
+  <div id="toast" class="toast" aria-live="polite"></div>
+
+  <!-- ── Application entry point (Vite) ───────────────────── -->
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
