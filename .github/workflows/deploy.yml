@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [website]
   workflow_dispatch:   # allow manual trigger from GitHub UI
 
 # Allow writing to gh-pages branch
@@ -31,7 +31,7 @@ jobs:
         # Example: if your repo is github.com/yourname/delta-forcing-website
         #          set VITE_BASE=/delta-forcing-website/
         env:
-          VITE_BASE: /delta-forcing-website/
+          VITE_BASE: /DeltaForcing/
         run: npm run build
 
       # Vite puts the built site in dist/

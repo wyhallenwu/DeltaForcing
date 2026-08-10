@@ -2,33 +2,106 @@
   "site": {
     "title": "Delta Forcing",
     "description": "Trust Region Steering for Interactive Autoregressive Video Generation",
-    "baseUrl": "/delta-forcing-demo",
+    "baseUrl": "/DeltaForcing",
     "favicon": null,
     "ogImage": null
   },
-
   "paper": {
     "title": "Delta Forcing: Trust Region Steering for Interactive Autoregressive Video Generation",
     "subtitle": "",
     "venue": "",
     "authors": [
-      { "name": "Yuheng Wu",     "affiliations": [1, 2],    "notes": [],         "url": null },
-      { "name": "Xiangbo Gao",   "affiliations": [3],       "notes": [],         "url": null },
-      { "name": "Tianhao Chen",  "affiliations": [1],       "notes": [],         "url": null },
-      { "name": "Xinghao Chen",  "affiliations": [4],       "notes": [],         "url": null },
-      { "name": "Qin Ying",      "affiliations": [2],       "notes": [],         "url": null },
-      { "name": "Zhengzhong Tu", "affiliations": [2, 3],    "notes": ["†", "‡"], "url": null },
-      { "name": "Dongman Lee",   "affiliations": [1],       "notes": ["†"],      "url": null }
+      {
+        "name": "Yuheng Wu",
+        "affiliations": [
+          1,
+          2
+        ],
+        "notes": [],
+        "url": null
+      },
+      {
+        "name": "Xiangbo Gao",
+        "affiliations": [
+          3
+        ],
+        "notes": [],
+        "url": null
+      },
+      {
+        "name": "Tianhao Chen",
+        "affiliations": [
+          1
+        ],
+        "notes": [],
+        "url": null
+      },
+      {
+        "name": "Xinghao Chen",
+        "affiliations": [
+          4
+        ],
+        "notes": [],
+        "url": null
+      },
+      {
+        "name": "Qin Ying",
+        "affiliations": [
+          2
+        ],
+        "notes": [],
+        "url": null
+      },
+      {
+        "name": "Zhengzhong Tu",
+        "affiliations": [
+          2,
+          3
+        ],
+        "notes": [
+          "†",
+          "‡"
+        ],
+        "url": null
+      },
+      {
+        "name": "Dongman Lee",
+        "affiliations": [
+          1
+        ],
+        "notes": [
+          "†"
+        ],
+        "url": null
+      }
     ],
     "affiliationList": [
-      { "id": 1, "name": "KAIST" },
-      { "id": 2, "name": "Visko Platform" },
-      { "id": 3, "name": "Texas A&M University" },
-      { "id": 4, "name": "University of Washington" }
+      {
+        "id": 1,
+        "name": "KAIST"
+      },
+      {
+        "id": 2,
+        "name": "Visko Platform"
+      },
+      {
+        "id": 3,
+        "name": "Texas A&M University"
+      },
+      {
+        "id": 4,
+        "name": "University of Washington"
+      }
     ],
     "authorNotes": [
-      { "symbol": "‡", "label": "Project Lead" },
-      { "symbol": "†", "label": "Co-corresponding Authors" }
+      {
+        "symbol": "‡",
+        "label": "Project Lead"
+      },
+      {
+        "symbol": "†",
+        "label": "Co-corresponding Authors"
+      }
     ],
     "abstract": "Interactive real-time streaming video generation is essential for applications such as content creation and world modeling, where visual content must adapt to dynamically evolving event conditions. A fundamental challenge lies in balancing reactivity and stability: models must respond promptly to new events while maintaining temporal coherence over long horizons. Existing approaches distill bidirectional models into autoregressive generators and further adapt them via streaming long tuning, yet often exhibit persistent drift after condition changes. We identify the cause as conditional bias, where the teacher may provide condition-aligned but trajectory-agnostic guidance, biasing generation toward locally valid yet globally inconsistent modes. To address this, we propose Delta Forcing, a simple yet reliability-aware framework that modulates supervision based on transition consistency. Specifically, we introduce a delta-based mechanism that gauges the semantic shift in the teacher's trajectory and down-weights supervision when abrupt transitions signal unreliable guidance. This adaptive supervision restores the balance between reactivity and stability, enabling coherent long-term generation under dynamic conditions. Extensive experiments demonstrate that Delta Forcing significantly improves temporal consistency while preserving responsiveness.",
     "contributions": [
@@ -56,60 +129,70 @@
     "teaserImage": null,
     "teaserCaption": null,
     "links": {
-      "arxiv":       "https://arxiv.org/abs/2605.14382",
-      "github":      null,
-      "checkpoints": null,
-      "paper":       null,
-      "poster":      null,
-      "video":       null
+      "arxiv": "https://arxiv.org/abs/2605.14382",
+      "github": "https://github.com/wyhallenwu/DeltaForcing",
+      "checkpoints": "https://huggingface.co/viskoplatform/delta-forcing",
+      "paper": null,
+      "poster": null,
+      "video": null
     }
   },
-
   "methods": [
     {
-      "id":          "longlive",
-      "name":        "LongLive",
-      "shortName":   "LongLive",
-      "badge":       "Baseline",
-      "color":       "#dc2626",
+      "id": "longlive",
+      "name": "LongLive",
+      "shortName": "LongLive",
+      "badge": "Baseline",
+      "color": "#dc2626",
       "description": "LongLive baseline."
     },
     {
-      "id":          "memflow",
-      "name":        "MemFlow",
-      "shortName":   "MemFlow",
-      "badge":       "Baseline",
-      "color":       "#d97706",
+      "id": "memflow",
+      "name": "MemFlow",
+      "shortName": "MemFlow",
+      "badge": "Baseline",
+      "color": "#d97706",
       "description": "MemFlow baseline."
     },
     {
-      "id":          "rf",
-      "name":        "Reward Forcing",
-      "shortName":   "RewardF",
-      "badge":       "Baseline",
-      "color":       "#059669",
+      "id": "rf",
+      "name": "Reward Forcing",
+      "shortName": "RewardF",
+      "badge": "Baseline",
+      "color": "#059669",
       "description": "Reward Forcing baseline."
     },
     {
-      "id":          "ours",
-      "name":        "Delta Forcing",
-      "shortName":   "Ours",
-      "badge":       "Ours",
-      "color":       "#2563eb",
+      "id": "ours",
+      "name": "Delta Forcing",
+      "shortName": "Ours",
+      "badge": "Ours",
+      "color": "#2563eb",
       "description": "Our proposed method with latent delta injection."
     }
   ],
-
   "trials": [
     {
       "trial_id": "trial_01",
       "title": "Wizard & Dragon",
       "description": "A young wizard's solitary practice is interrupted when a small dragon flies through the window and becomes his unlikely companion.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-1.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-1.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-1.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-1.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-1.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-1.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-1.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-1.mp4"
+        }
       ],
       "prompts": [
         "A young wizard with a pointed hat and a sparkling robe is practicing magic in an ancient, stone-walled chamber. He waves a wooden wand, causing small objects on a table to float in the air. The chamber is lit by flickering torchlight, casting long shadows.",
@@ -125,10 +208,22 @@
       "title": "Chef & the Critic",
       "description": "A meticulous chef putting the finishing touches on her dish is suddenly put to the test when a renowned food critic walks into her kitchen.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-3.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-3.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-3.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-3.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-3.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-3.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-3.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-3.mp4"
+        }
       ],
       "prompts": [
         "A female chef with a white toque and apron is meticulously plating a dish in a busy, stainless-steel restaurant kitchen. She carefully places a microgreen with tweezers. The kitchen is filled with the sounds of chopping and sizzling.",
@@ -144,10 +239,22 @@
       "title": "The Roman Soldier",
       "description": "A Roman legionary on patrol at the edge of a dark forest discovers a lost child and becomes her protector.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-6.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-6.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-6.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-6.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-6.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-6.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-6.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-6.mp4"
+        }
       ],
       "prompts": [
         "A Roman legionary in full armor, including a helmet and shield, is patrolling a stone path at the edge of a dense forest. The sun is setting, casting long shadows. The forest is quiet.",
@@ -163,10 +270,22 @@
       "title": "Park Bench Encounter",
       "description": "A woman absorbed in her novel on an autumn bench is gently interrupted by a stranger with a daisy, and a quiet connection unfolds.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-12.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-12.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-12.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-12.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-12.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-12.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-12.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-12.mp4"
+        }
       ],
       "prompts": [
         "A woman with glasses and a scarf is sitting on a park bench, deeply engrossed in a thick novel. It is autumn, and colorful leaves are scattered on the ground around her. The park is quiet and peaceful.",
@@ -182,10 +301,22 @@
       "title": "Tourist & Street Performer",
       "description": "A tourist photographing a famous fountain is photobombed by a silver living statue, turning a sightseeing moment into an unexpected comedy.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-21.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-21.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-21.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-21.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-21.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-21.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-21.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-21.mp4"
+        }
       ],
       "prompts": [
         "A tourist with a large camera is taking a photograph of a famous historic fountain in a bustling European square. Pigeons are fluttering around, and the square is filled with people. The sun is shining.",
@@ -201,10 +332,22 @@
       "title": "Calligraphy Lesson",
       "description": "An elderly calligrapher in a serene dojo passes down the art of brush-writing to his young grandson in a moment of quiet intergenerational connection.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-22.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-22.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-22.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-22.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-22.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-22.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-22.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-22.mp4"
+        }
       ],
       "prompts": [
         "An elderly calligrapher with a long, thin beard is carefully painting a Japanese kanji character on a large sheet of rice paper in a serene, traditional dojo. The dojo has paper screens and tatami mats.",
@@ -220,10 +363,22 @@
       "title": "Lighthouse Keeper",
       "description": "A lighthouse keeper polishing his lamp lens high above the sea befriends a persistent seagull that lands on the railing and refuses to leave.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-23.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-23.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-23.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-23.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-23.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-23.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-23.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-23.mp4"
+        }
       ],
       "prompts": [
         "A lighthouse keeper is polishing the giant glass lens of a lighthouse lamp at the top of a tall, white lighthouse. The sea is calm and the sky is blue, visible through the surrounding windows.",
@@ -239,10 +394,22 @@
       "title": "Ranger & the Fawn",
       "description": "A park ranger deep in a towering redwood forest discovers an orphaned fawn and carries it to safety through the sunlit woodland.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-24.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-24.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-24.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-24.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-24.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-24.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-24.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-24.mp4"
+        }
       ],
       "prompts": [
         "A park ranger in a green uniform is walking along a dirt trail in a vast, sun-drenched national park. The landscape is filled with towering redwood trees and ferns. The air is clear and crisp.",
@@ -258,10 +425,22 @@
       "title": "Camper & the Deer",
       "description": "A lone camper setting up a tent in a clearing in a peaceful pine forest at dusk is surprised by a gentle, curious deer that steps out from between the trees, its large ears twitching.",
       "videos": [
-        { "model_id": "longlive", "video_path": "/videos/longlive/longlive-37.mp4" },
-        { "model_id": "memflow",  "video_path": "/videos/memflow/memflow-37.mp4"  },
-        { "model_id": "rf",       "video_path": "/videos/rf/rf-37.mp4"            },
-        { "model_id": "ours",     "video_path": "/videos/ours/ours-37.mp4"        }
+        {
+          "model_id": "longlive",
+          "video_path": "/videos/longlive/longlive-37.mp4"
+        },
+        {
+          "model_id": "memflow",
+          "video_path": "/videos/memflow/memflow-37.mp4"
+        },
+        {
+          "model_id": "rf",
+          "video_path": "/videos/rf/rf-37.mp4"
+        },
+        {
+          "model_id": "ours",
+          "video_path": "/videos/ours/ours-37.mp4"
+        }
       ],
       "prompts": [
         "A lone camper is setting up a tent in a clearing in a peaceful pine forest at dusk. A small, unlit campfire pit is nearby. The sky is turning a deep shade of orange.",
